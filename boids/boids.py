@@ -19,25 +19,25 @@ boids=(boids_x,boids_y,boid_x_velocities,boid_y_velocities)
 def update_boids(boids):
     xs,ys,xvs,yvs=boids
     # Fly towards the middle
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            xvs[i]=xvs[i]+(xs[j]-xs[i])*0.01/len(xs)
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            yvs[i]=yvs[i]+(ys[j]-ys[i])*0.01/len(xs)
+    for xi, xvi in zip(xs,xvs):
+        for xj in xs:
+            xvi =xvi+(xj-xi*0.01/len(xs))
+    for yi,yvi in zip(ys,yvs):
+        for yj in ys:
+            yvi=yvi+(yj-yi)*0.01/len(xs)
     # Fly away from nearby boids
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            if (xs[j]-xs[i])**2 + (ys[j]-ys[i])**2 < 100:
-                xvs[i]=xvs[i]+(xs[i]-xs[j])
-                yvs[i]=yvs[i]+(ys[i]-ys[j])
+    for xi, yi, yvi, xvi in zip(xs,ys,yvs,xvs):
+        for xj,yj,xvj, yvj in zip(xs,ys,xvs,yvs):
+            if (xj-xi)**2 + (yj-yi)**2 < 100:
+                xvi=xvi+(xi-xj)
+                yvi=yvi+(yi-yj)
     # Try to match speed with nearby boids
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            if (xs[j]-xs[i])**2 + (ys[j]-ys[i])**2 < 10000:
-                xvs[i]=xvs[i]+(xvs[j]-xvs[i])*0.125/len(xs)
-                yvs[i]=yvs[i]+(yvs[j]-yvs[i])*0.125/len(xs)
+    for xi, yi, xvi, yvi in zip(xs,ys,xvs,yvs):
+        for xj, yj, xvj,yvj in zip(xs,ys,xvs,yvs):
+            if (xi-xj)**2 + (yj-yi)**2 < 10000:
+                xvi =xvi+(xvj-xvi)*0.125/len(xs)
+                yvi =yvi+(yvj-yvi)*0.125/len(xs)
     # Move according to velocities
-    for i in range(len(xs)):
+    for i in xs:
         xs[i]=xs[i]+xvs[i]
         ys[i]=ys[i]+yvs[i]
