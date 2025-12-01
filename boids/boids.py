@@ -17,27 +17,34 @@ boid_y_velocities=[random.uniform(-20.0,20.0) for x in range(50)]
 boids=(boids_x,boids_y,boid_x_velocities,boid_y_velocities)
 
 def update_boids(boids):
-    xs,ys,xvs,yvs=boids
+    '''
+    This function updates the position and velocity for a flock of birds
+    
+    '''
+    x_position,y_position,x_velocity,y_velocity = boids
     # Fly towards the middle
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            xvs[i]=xvs[i]+(xs[j]-xs[i])*0.01/len(xs)
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            yvs[i]=yvs[i]+(ys[j]-ys[i])*0.01/len(xs)
+    for i in range(len(x_position)):
+        for j in range(len(x_position)):
+            x_velocity[i]=x_velocity[i]+(x_position[j]-x_position[i])*0.01/len(x_position)
+    for i in range(len(x_position)):
+        for j in range(len(x_position)):
+            y_velocity[i]=y_velocity[i]+(y_position[j]-y_position[i])*0.01/len(x_position)
     # Fly away from nearby boids
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            if (xs[j]-xs[i])**2 + (ys[j]-ys[i])**2 < 100:
-                xvs[i]=xvs[i]+(xs[i]-xs[j])
-                yvs[i]=yvs[i]+(ys[i]-ys[j])
+    for i in range(len(x_position)):
+        for j in range(len(x_position)):
+            if (x_position[j]-x_position[i])**2 + (y_position[j]-y_position[i])**2 < 100:
+                x_velocity[i]=x_velocity[i]+(x_position[i]-x_position[j])
+                y_velocity[i]=y_velocity[i]+(y_position[i]-y_position[j])
+
+
+
     # Try to match speed with nearby boids
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            if (xs[j]-xs[i])**2 + (ys[j]-ys[i])**2 < 10000:
-                xvs[i]=xvs[i]+(xvs[j]-xvs[i])*0.125/len(xs)
-                yvs[i]=yvs[i]+(yvs[j]-yvs[i])*0.125/len(xs)
+    for i in range(len(x_position)):
+        for j in range(len(x_position)):
+            if (x_position[j]-x_position[i])**2 + (y_position[j]-y_position[i])**2 < 10000:
+                x_velocity[i]=x_velocity[i]+(x_velocity[j]-x_velocity[i])*0.125/len(x_position)
+                y_velocity[i]=y_velocity[i]+(y_velocity[j]-y_velocity[i])*0.125/len(x_position)
     # Move according to velocities
-    for i in range(len(xs)):
-        xs[i]=xs[i]+xvs[i]
-        ys[i]=ys[i]+yvs[i]
+    for i in range(len(x_position)):
+        x_position[i]=x_position[i]+x_velocity[i]
+        y_position[i]=y_position[i]+y_velocity[i]
