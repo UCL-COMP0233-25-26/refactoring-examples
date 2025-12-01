@@ -28,7 +28,7 @@ AVOID_RADIUS_SQ = 100        # too close - distance^2
 MATCH_RADIUS_SQ = 10000      # match velocity's neighbor^2
 MATCH_FACTOR = 0.125         # match velocity strength
 
-# -------------------- 初始化 --------------------
+# -------------------- initialize --------------------
 
 def create_boids(num_boids: int = NUM_BOIDS):
     """Create a group of boids and return four lists: (xs, ys, xvs, yvs)."""
