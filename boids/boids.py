@@ -10,34 +10,35 @@ from matplotlib import animation
 
 import random
 
-boids_x=[random.uniform(-450,50.0) for x in range(50)]
-boids_y=[random.uniform(300.0,600.0) for x in range(50)]
-boid_x_velocities=[random.uniform(0,10.0) for x in range(50)]
-boid_y_velocities=[random.uniform(-20.0,20.0) for x in range(50)]
-boids=(boids_x,boids_y,boid_x_velocities,boid_y_velocities)
+boids_xy=[random.uniform(-450,50.0) for x in range(50), random.uniform(300.0,600.0) for x in range(50)]
+boid_xy_velocities=[random.uniform(0,10.0) for x in range(50), random.uniform(-20.0,20.0) for x in range(50)]
+boids=(boids_xy[0],boids_xy[1],boid_xy_velocities[0],boid_xy_velocities[1])
+
+
+MC = 0.125 #defining a matching constant
 
 def update_boids(boids):
-    xs,ys,xvs,yvs=boids
+    px,py,vx,vy=boids
     # Fly towards the middle
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            xvs[i]=xvs[i]+(xs[j]-xs[i])*0.01/len(xs)
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            yvs[i]=yvs[i]+(ys[j]-ys[i])*0.01/len(xs)
+    for i in range(len(px)):
+        for j in range(len(px)):
+            vx[i]=vx[i]+(px[j]-px[i])*0.01/len(px)
+    for i in range(len(px)):
+        for j in range(len(px)):
+            vy[i]=vy[i]+(py[j]-py[i])*0.01/len(py)
     # Fly away from nearby boids
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            if (xs[j]-xs[i])**2 + (ys[j]-ys[i])**2 < 100:
-                xvs[i]=xvs[i]+(xs[i]-xs[j])
-                yvs[i]=yvs[i]+(ys[i]-ys[j])
+    for i in range(len(px)):
+        for j in range(len(px)):
+            if (px[j]-px[i])**2 + (py[j]-py[i])**2 < 100:
+                vx[i]=vx[i]+(px[i]-px[j])
+                vy[i]=vy[i]+(py[i]-py[j])
     # Try to match speed with nearby boids
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            if (xs[j]-xs[i])**2 + (ys[j]-ys[i])**2 < 10000:
-                xvs[i]=xvs[i]+(xvs[j]-xvs[i])*0.125/len(xs)
-                yvs[i]=yvs[i]+(yvs[j]-yvs[i])*0.125/len(xs)
+    for i in range(len(px)):
+        for j in range(len(px)):
+            if (px[j]-px[i])**2 + (py[j]-py[i])**2 < 10000:
+                vx[i]=vx[i]+(vx[j]-vx[i])*MC/len(px)
+                vy[i]=vy[i]+(vy[j]-vy[i])*MC/len(px)
     # Move according to velocities
-    for i in range(len(xs)):
-        xs[i]=xs[i]+xvs[i]
-        ys[i]=ys[i]+yvs[i]
+    for i in range(len(px)):
+        px[i]=px[i]+vx[i]
+        py[i]=py[i]+vy[i]
