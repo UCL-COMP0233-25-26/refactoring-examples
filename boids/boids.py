@@ -5,39 +5,55 @@ for use as an exercise on refactoring.
 This code simulates the swarming behaviour of bird-like objects ("boids").
 """
 
-from matplotlib import pyplot as plt
-from matplotlib import animation
-
 import random
 
-boids_x=[random.uniform(-450,50.0) for x in range(50)]
-boids_y=[random.uniform(300.0,600.0) for x in range(50)]
-boid_x_velocities=[random.uniform(0,10.0) for x in range(50)]
-boid_y_velocities=[random.uniform(-20.0,20.0) for x in range(50)]
-boids=(boids_x,boids_y,boid_x_velocities,boid_y_velocities)
 
 def update_boids(boids):
-    xs,ys,xvs,yvs=boids
-    # Fly towards the middle
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            xvs[i]=xvs[i]+(xs[j]-xs[i])*0.01/len(xs)
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            yvs[i]=yvs[i]+(ys[j]-ys[i])*0.01/len(xs)
-    # Fly away from nearby boids
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            if (xs[j]-xs[i])**2 + (ys[j]-ys[i])**2 < 100:
-                xvs[i]=xvs[i]+(xs[i]-xs[j])
-                yvs[i]=yvs[i]+(ys[i]-ys[j])
-    # Try to match speed with nearby boids
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            if (xs[j]-xs[i])**2 + (ys[j]-ys[i])**2 < 10000:
-                xvs[i]=xvs[i]+(xvs[j]-xvs[i])*0.125/len(xs)
-                yvs[i]=yvs[i]+(yvs[j]-yvs[i])*0.125/len(xs)
-    # Move according to velocities
-    for i in range(len(xs)):
-        xs[i]=xs[i]+xvs[i]
-        ys[i]=ys[i]+yvs[i]
+
+    x_coords,y_coords,x_velocities,y_velocities=boids
+    
+    move_away_range = 100 # If other boids fall within this range, move away from it
+    match_speed_range  = 10000 # If other boids fall within this range, match speed with it
+
+    boid_indices = list(range(len(x_coords)))
+
+    for boid_1 in boid_indices:
+        for boid_2 in boid_indices:
+            
+
+
+            boid_distance = (x_coords[boid_2]-x_coords[boid_1])**2 + (y_coords[boid_2]-y_coords[boid_1])**2 
+
+            if boid_1 != boid_2:
+                
+                # Fly towards the middle
+                x_velocities[boid_1]=x_velocities[boid_1]+(x_coords[boid_2]-x_coords[boid_1])*0.01/len(x_coords)
+                y_velocities[boid_1]=y_velocities[boid_1]+(y_coords[boid_2]-y_coords[boid_1])*0.01/len(x_coords)
+
+                # Fly away from nearby boids
+                if boid_distance < move_away_range:
+                    x_velocities[boid_1]=x_velocities[boid_1]+(x_coords[boid_1]-x_coords[boid_2])
+                    y_velocities[boid_1]=y_velocities[boid_1]+(y_coords[boid_1]-y_coords[boid_2])
+
+                # Try to match speed with nearby boids
+                if boid_distance < match_speed_range:
+                    x_velocities[boid_1]=x_velocities[boid_1]+(x_velocities[boid_2]-x_velocities[boid_1])*0.125/len(x_coords)
+                    y_velocities[boid_1]=y_velocities[boid_1]+(y_velocities[boid_2]-y_velocities[boid_1])*0.125/len(x_coords)
+
+        # Move according to velocities
+        x_coords[boid_1]=x_coords[boid_1]+x_velocities[boid_1]
+        y_coords[boid_1]=y_coords[boid_1]+y_velocities[boid_1]
+
+    new_boids = (x_coords, y_coords, x_velocities, y_velocities)
+
+    return(new_boids)
+
+if __name__ == "__main__":
+    boids_x=[random.uniform(-450,50.0) for x in range(50)]
+    boids_y=[random.uniform(300.0,600.0) for x in range(50)]
+    boid_x_velocities=[random.uniform(0,10.0) for x in range(50)]
+    boid_y_velocities=[random.uniform(-20.0,20.0) for x in range(50)]
+    boids=(boids_x,boids_y,boid_x_velocities,boid_y_velocities)
+
+    new_boids = update_boids(boids)
+    print(new_boids)
