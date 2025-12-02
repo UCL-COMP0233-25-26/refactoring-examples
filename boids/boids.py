@@ -10,34 +10,49 @@ from matplotlib import animation
 
 import random
 
+# Set initial position for the two boids
 boids_x=[random.uniform(-450,50.0) for x in range(50)]
 boids_y=[random.uniform(300.0,600.0) for x in range(50)]
+
+# Set initial velocities for the two boids 
 boid_x_velocities=[random.uniform(0,10.0) for x in range(50)]
 boid_y_velocities=[random.uniform(-20.0,20.0) for x in range(50)]
+
 boids=(boids_x,boids_y,boid_x_velocities,boid_y_velocities)
 
-def update_boids(boids):
-    xs,ys,xvs,yvs=boids
+# Create a function to update the position and velocity of the boids
+def update_boids(boids_tuple):
+    positions_x, positions_y, velocities_x, velocities_y = boids_tuple
+    boids_number = len(positions_x)
+    dx = positions_x[neighbor_boid] - positions_x[current_boid]
+    dy = positions_y[neighbor_boid] - positions_y[current_boid]
+
     # Fly towards the middle
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            xvs[i]=xvs[i]+(xs[j]-xs[i])*0.01/len(xs)
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            yvs[i]=yvs[i]+(ys[j]-ys[i])*0.01/len(xs)
+    for current_boid in range(boids_number):
+        for neighbor_boid in range(boids_number):
+            velocities_x[current_boid] =+ (dx)*0.01/boids_number
+
+    for current_boid in range(boids_number):
+        for neighbor_boid in range(boids_number):
+            velocities_y[current_boid] =+ (dy)*0.01/boids_number
+
     # Fly away from nearby boids
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            if (xs[j]-xs[i])**2 + (ys[j]-ys[i])**2 < 100:
-                xvs[i]=xvs[i]+(xs[i]-xs[j])
-                yvs[i]=yvs[i]+(ys[i]-ys[j])
+    for current_boid in range(boids_number):
+        for neighbor_boid in range(boids_number):
+            if (dx)**2 + (dy)**2 < 100:
+                velocities_x[current_boid] += (-(dx))
+                velocities_y[current_boid] += (-(dy))
+
     # Try to match speed with nearby boids
-    for i in range(len(xs)):
-        for j in range(len(xs)):
-            if (xs[j]-xs[i])**2 + (ys[j]-ys[i])**2 < 10000:
-                xvs[i]=xvs[i]+(xvs[j]-xvs[i])*0.125/len(xs)
-                yvs[i]=yvs[i]+(yvs[j]-yvs[i])*0.125/len(xs)
+    for current_boid in range(boids_number):
+        for neighbor_boid in range(boids_number):
+            if (dx)**2 + (dy)**2 < 10000:
+                velocities_x[current_boid] += (velocities_x[neighbor_boid]-velocities_x[current_boid])*0.125/boids_number
+                velocities_y[current_boid] += (velocities_y[neighbor_boid]-velocities_y[current_boid])*0.125/boids_number
+
     # Move according to velocities
-    for i in range(len(xs)):
-        xs[i]=xs[i]+xvs[i]
-        ys[i]=ys[i]+yvs[i]
+    for current_boid in range(boids_number):
+        positions_x[current_boid] += velocities_x[current_boid]
+        positions_y[current_boid] += velocities_y[current_boid]
+
+    return(positions_x, positions_y, velocities_x, velocities_y)
